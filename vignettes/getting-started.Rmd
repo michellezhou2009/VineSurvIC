@@ -1,0 +1,126 @@
+---
+title: "Getting started with VineSurvIC"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with VineSurvIC}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 6, fig.height = 4
+)
+```
+
+```{r setup}
+library(VineSurvIC)
+```
+
+## What this package does
+
+`VineSurvIC` fits the vine-copula model for *multivariate event times
+under informative censoring* (METIC) of Chen, Li, and Zhou (2026).
+The first tree of the vine is a star with the terminal event at the
+root, so each pairwise copula `C_{j, J}` directly captures the
+informative-censoring structure of nonterminal event `T_j` by the
+terminal `T_J`. Marginals follow a semiparametric transformation
+model; the manuscript focuses on Cox proportional hazards (PH),
+implemented via the fast paths `fit_ph_j2()` and `fit_ph_j3()`.
+
+The current release supports two cases:
+
+- **J = 2**: one nonterminal event + one terminal event
+  (semi-competing risks). Use `fit_metic_j2()` /
+  `fit_ph_j2()`.
+- **J = 3**: two nonterminal events + one terminal event. Use
+  `fit_metic_j3()` / `fit_ph_j3()`.
+
+## Built-in copula families
+
+Registered out of the box:
+
+```{r}
+bicop_list()
+```
+
+Three Archimedean families (Clayton, Frank, Gumbel) plus the
+elliptical Gaussian family. The default link is chosen to make the
+linear-predictor space match the family's parameter space; e.g.,
+Gumbel's parameter is bounded below by 1 so the default link is
+`exp(x) + 1`, and Gaussian's parameter is in (-1, 1) so the default
+link is Fisher's z-transform.
+
+## Adding a new family
+
+Use `bicop_register()` to add any family supported by `VineCopula`.
+For example, the Joe copula (VineCopula family code 6):
+
+```{r, eval = FALSE}
+bicop_register(
+  name         = "Joe",
+  family_code  = 6,
+  lwr          = 1, upr = 30,
+  tau_alpha    = function(a) VineCopula::BiCopPar2Tau(family = 6, par = a),
+  Dtau_alpha   = function(a) numDeriv::grad(
+    function(x) VineCopula::BiCopPar2Tau(6, x), a),
+  default_link = "log-1"
+)
+```
+
+After registration, `"Joe"` can be used by `fit_metic_*()` and the
+data generators just like the built-ins.
+
+## A J = 3 walk-through (Simulation Study I setting)
+
+Generate a small dataset matching Simulation Study I of the
+manuscript:
+
+```{r, eval = FALSE}
+set.seed(1)
+dat <- gen_metic_data_j3(n = 500)
+head(dat)
+```
+
+Fit the model with PH marginals:
+
+```{r, eval = FALSE}
+fit <- fit_ph_j3(
+  data       = dat,
+  times      = c("time1", "time2", "timeD"),
+  statuses   = c("delta1", "delta2", "deltaD"),
+  Z_formulas = list(~ z1 + z2, ~ z1 + z2, ~ z1 + z2),
+  vine_spec  = default_vine_j3()  # Gumbel(1,3), Clayton(2,3), Frank(1,2|3)
+)
+summary(fit)
+```
+
+The result object carries the per-stage marginal coefficient tables,
+the copula-parameter regression tables for each edge, and the
+influence-function expansions used to construct the sandwich variance
+estimator.
+
+## A J = 2 walk-through
+
+For the simpler semi-competing risks setting:
+
+```{r, eval = FALSE}
+set.seed(2)
+dat2 <- gen_metic_data_j2(n = 500, copula_family = "Clayton", tau = 0.5)
+fit2 <- fit_ph_j2(
+  data          = dat2,
+  times         = c("time1", "time2"),
+  statuses      = c("delta1", "delta2"),
+  Z_formulas    = list(~ z1 + z2, ~ z1 + z2),
+  copula_family = "Clayton"
+)
+summary(fit2)
+```
+
+## Reference
+
+Chen X., Li Y., Zhou Q. M. (2026). Analysis of multivariate event
+times under informative censoring via vine copula. *Lifetime Data
+Analysis*, submitted.

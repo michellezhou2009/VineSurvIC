@@ -1,0 +1,17 @@
+^.*\.Rproj$
+^\.Rproj\.user$
+^\.github$
+^\.gitignore$
+^README\.Rmd$
+^README\.html$
+^doc$
+^Meta$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$
+^cran-comments\.md$
+^CRAN-RELEASE$
+^codecov\.yml$
+^\.DS_Store$
+^\.Rhistory$
+\.fuse_hidden

@@ -1,0 +1,32 @@
+# R
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+.Rapp.history
+
+# Build artefacts
+*.Rcheck/
+*.tar.gz
+*.so
+*.o
+*.dylib
+src/*.so
+src/*.o
+src/*.dylib
+src/*-win.def
+
+# pkgdown / docs
+docs/
+inst/doc/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# OneDrive / FUSE-mounted folder artefacts
+.fuse_hidden*
+
+# Kept locally only, not published to GitHub for now
+/inst/
+/tests/testthat/

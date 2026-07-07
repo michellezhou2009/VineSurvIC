@@ -1,0 +1,51 @@
+Package: VineSurvIC
+Title: Vine Copula Models for Multivariate Survival Data under Informative Censoring
+Version: 0.1.0
+Authors@R: c(
+    person("Xinyuan", "Chen", role = "aut",
+           comment = "Department of Mathematics and Statistics, Mississippi State University"),
+    person("Yiwei", "Li", role = "aut",
+           comment = "Department of Marketing and International Business, Lingnan University"),
+    person("Qian M.", "Zhou", , "qz70@msstate.edu", role = c("aut", "cre"),
+           comment = "Department of Mathematics and Statistics, Mississippi State University"))
+Description: Likelihood-based regression for multivariate event-time data
+    subject to informative censoring by a terminal event (METIC), as
+    proposed in Chen, Li, and Zhou (2026, submitted). Dependence among
+    nonterminal and terminal event times is modeled with a vine copula
+    whose first tree is a star with the terminal event at the root.
+    Marginals follow a semiparametric transformation (Cox proportional
+    hazards or proportional odds) model. Estimation uses a stage-wise
+    pseudo maximum likelihood procedure with sandwich variance estimators.
+    The current release supports semi-competing risks (one nonterminal +
+    terminal) and three-event vines (two nonterminal + terminal), with
+    Archimedean (Clayton, Frank, Gumbel) and Gaussian bivariate copulas;
+    additional families can be registered via 'bicop_register()'.
+License: GPL-3 + file LICENSE
+URL: https://github.com/michellezhou2009/VineSurvIC
+BugReports: https://github.com/michellezhou2009/VineSurvIC/issues
+Depends:
+    R (>= 4.1.0)
+Imports:
+    foreach,
+    magrittr,
+    pracma,
+    rlang,
+    stats,
+    survival,
+    trust,
+    VineCopula
+Suggests:
+    copula,
+    doSNOW,
+    knitr,
+    numDeriv,
+    parallel,
+    rmarkdown,
+    testthat (>= 3.0.0),
+    tidyr
+Config/testthat/edition: 3
+Encoding: UTF-8
+Language: en-US
+LazyData: true
+RoxygenNote: 7.3.3
+VignetteBuilder: knitr
